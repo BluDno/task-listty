@@ -18,9 +18,12 @@ const password = ref("")
 // }
 function login(event) {
     event.preventDefault()
+    if (!validation()) return
+
     if (email.value === CREDENTIALS.email && password.value === CREDENTIALS.password) {
         isAuthenticate.value = true
     } else {
+        error.value = "E-mail sau parolă incorecte."
         isAuthenticate.value = false
     }
 }
@@ -30,6 +33,21 @@ function writeEmail(event) {
 }
 
 const showPassword = ref(false)
+
+const error = ref("")
+
+function validation() {
+    if (email.value === "" || password.value === "") {
+        error.value = "E-mail și parolă sunt obligatorii."
+        return false
+    }
+    if (!email.value.includes("@")) {
+        error.value = "E-mail invalid."
+        return false
+    }
+    error.value = ""
+    return true
+}
 
 </script>
 
@@ -45,7 +63,7 @@ const showPassword = ref(false)
                 E-mail
                 <!-- <input type="email" @input="email = $event.target.value" class="mt-1 w-full rounded-lg border px-3 py-2" /> -->
                 <!-- <input type="email" @input="writeEmail($event)" class="mt-1 w-full rounded-lg border px-3 py-2" /> -->
-                <input type="email" v-model="email" class="mt-1 w-full rounded-lg border px-3 py-2" />
+                <input type="email" v-model.trim="email" class="mt-1 w-full rounded-lg border px-3 py-2" />
             </label>
             <label class="block">
                 Parolă
@@ -59,7 +77,8 @@ const showPassword = ref(false)
                 </div>
             </label>
             <!-- <button type="submit" class="w-full rounded-lg bg-brand py-2 font-semibold text-white"> -->
-            <button @click="login" class="w-full rounded-lg bg-brand py-2 font-semibold text-white">
+            <p v-if="error" class="text-sm text-red-500">{{ error }}</p>
+            <button @click="login" :class="{ 'opacity-50' : email === '' }" class="w-full rounded-lg bg-brand py-2 font-semibold text-white">
                 Intră
             </button>
         </form>
